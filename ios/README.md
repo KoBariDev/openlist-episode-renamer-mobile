@@ -3,7 +3,7 @@
 OpenList 剧集重命名工具的 SwiftUI 版，由 Android 版（Kotlin + Jetpack Compose）移植而来。
 同一个多平台 target 同时出 iPad 版和 macOS 版（Mac 版就是这个 target 的 macOS 构建）。
 
-- **目标设备**：iPad（iOS 16.0+，支持横竖屏与分屏多任务）+ Mac（macOS 13.0+，未签名，首次打开右键 → 打开）
+- **目标设备**：iPad（iOS 16.0+，支持横竖屏与分屏多任务）+ Mac（macOS 14.0+，未签名，首次打开右键 → 打开）
 - **功能**：OpenList 登录（自动登录）、目录浏览、按 SxxEyy 分组、剧集/电影模式、TMDB 搜索与集名刮削（TVmaze 兜底）、批量编号、媒体参数识别、批量/单文件重命名、关于页 GitHub 卡片
 - **零第三方依赖**：纯 SwiftUI + Foundation + URLSession
 

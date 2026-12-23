@@ -6,7 +6,7 @@
 平台分工：
 
 - **Android / iOS / Windows / Linux** — Flutter 版（`flutter/`），一套代码四端
-- **macOS** — SwiftUI 版（`ios/`，与 iPad 版同一个多平台 target，macOS 13+）
+- **macOS** — SwiftUI 版（`ios/`，与 iPad 版同一个多平台 target，macOS 14+）
 - `android/` — 旧原生 Android 版（Kotlin + Jetpack Compose + Material 3），已冻结在 v3.4
 
 ## 发布（Release 草稿）

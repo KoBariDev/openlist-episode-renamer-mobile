@@ -55,28 +55,28 @@ extension View {
     @ViewBuilder
     func compactKeyboard(numeric: Bool, search: Bool) -> some View {
         #if os(iOS)
-        self.keyboardType(numeric ? .numberPad : .default)
+        return self.keyboardType(numeric ? .numberPad : .default)
             .submitLabel(search ? .search : .return)
         #else
-        self
+        return self
         #endif
     }
 
     @ViewBuilder
     func inlineNavTitle() -> some View {
         #if os(iOS)
-        self.inlineNavTitle()
+        return self.navigationBarTitleDisplayMode(.inline)
         #else
-        self
+        return self
         #endif
     }
 
     @ViewBuilder
     func noAutocapitalization() -> some View {
         #if os(iOS)
-        self.textInputAutocapitalization(.never)
+        return self.textInputAutocapitalization(.never)
         #else
-        self
+        return self
         #endif
     }
 
@@ -84,9 +84,9 @@ extension View {
     @ViewBuilder
     func macSheetFrame(minWidth: CGFloat = 560, minHeight: CGFloat = 520) -> some View {
         #if os(macOS)
-        self.frame(minWidth: minWidth, minHeight: minHeight)
+        return self.frame(minWidth: minWidth, minHeight: minHeight)
         #else
-        self
+        return self
         #endif
     }
 }
