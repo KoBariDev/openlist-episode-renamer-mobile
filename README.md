@@ -16,7 +16,7 @@
 
 - `Build Flutter APK`（ubuntu）：release 包，按架构分包（arm64-v8a / armeabi-v7a / x86_64），用仓库里的 debug keystore 签名，可直接覆盖安装
 - `Build Flutter IPA`（macOS）：未签名 IPA，用 SideStore / AltStore 安装
-- `Build Flutter Desktop`（Windows / ubuntu）：`OpenListRenamer-windows-x64.zip`（解压运行，未签名首次有 SmartScreen 提示）、`OpenListRenamer-linux-x64.tar.gz`（解压运行，内含 .desktop 和图标）
+- `Build Flutter Desktop`（Windows / ubuntu）：`OpenListRenamer-windows-x64.zip`（解压运行，未签名首次有 SmartScreen 提示）、`OpenListRenamer-linux-amd64.deb`（Ubuntu/Debian 安装包）、`OpenListRenamer-x86_64.AppImage`（免安装，chmod +x 后运行）、`OpenListRenamer-linux-x64.tar.gz`（解压运行）
 - `Build macOS (SwiftUI)`（macOS）：`OpenListRenamer-macos.zip`，未签名，首次打开右键 → 打开
 
 想手动触发一次，在 Actions 页面点 **Run workflow**。

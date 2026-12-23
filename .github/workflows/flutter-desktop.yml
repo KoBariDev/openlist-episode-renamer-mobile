@@ -1,4 +1,4 @@
-# Build Flutter desktop packages: Windows (zip) and Linux (tar.gz).
+# Build Flutter desktop packages: Windows (zip) and Linux (tar.gz/deb/AppImage).
 # macOS is covered by the SwiftUI app instead (macos-swiftui.yml).
 # PRs only compile-check; the draft Release is updated on main/dispatch.
 name: Build Flutter Desktop (Windows/Linux)
@@ -106,19 +106,36 @@ jobs:
           flutter pub get
           flutter build linux --release
 
-      - name: Package tar.gz
+      - name: Package tar.gz / deb / AppImage
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           BUNDLE=flutter/build/linux/x64/release/bundle
           test -x "$BUNDLE/openlist-renamer" || { echo "executable missing"; ls -la "$BUNDLE"; exit 1; }
           cp flutter/linux/openlist-renamer.desktop flutter/linux/openlist-renamer.png "$BUNDLE/"
           tar -czf OpenListRenamer-linux-x64.tar.gz -C "$(dirname "$BUNDLE")" "$(basename "$BUNDLE")"
-          ls -la OpenListRenamer-linux-x64.tar.gz
+          chmod +x flutter/linux/package-deb.sh flutter/linux/package-appimage.sh
+          flutter/linux/package-deb.sh "$BUNDLE" "$VERSION" OpenListRenamer-linux-amd64.deb
+          # appimagetool ships as an AppImage; extract it so no FUSE is needed
+          curl -sL -o /tmp/appimagetool.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool.AppImage
+          (cd /tmp && ./appimagetool.AppImage --appimage-extract >/dev/null)
+          mkdir -p /tmp/appimage-bin
+          printf '#!/bin/sh\nexec /tmp/squashfs-root/AppRun "$@"\n' > /tmp/appimage-bin/appimagetool
+          chmod +x /tmp/appimage-bin/appimagetool
+          PATH=/tmp/appimage-bin:$PATH flutter/linux/package-appimage.sh \
+            "$BUNDLE" "$VERSION" OpenListRenamer-x86_64.AppImage
+          ls -la OpenListRenamer-linux-x64.tar.gz OpenListRenamer-linux-amd64.deb OpenListRenamer-x86_64.AppImage
 
-      - name: Upload tar.gz
+      - name: Upload Linux packages
         uses: actions/upload-artifact@v4
         with:
           name: OpenListRenamer-linux-x64
-          path: OpenListRenamer-linux-x64.tar.gz
+          path: |
+            OpenListRenamer-linux-x64.tar.gz
+            OpenListRenamer-linux-amd64.deb
+            OpenListRenamer-x86_64.AppImage
           if-no-files-found: error
 
       - name: Publish draft release
@@ -128,4 +145,7 @@ jobs:
           tag_name: v${{ steps.version.outputs.version }}
           name: OpenList 影视重命名 v${{ steps.version.outputs.version }}
           draft: true
-          files: OpenListRenamer-linux-x64.tar.gz
+          files: |
+            OpenListRenamer-linux-x64.tar.gz
+            OpenListRenamer-linux-amd64.deb
+            OpenListRenamer-x86_64.AppImage
