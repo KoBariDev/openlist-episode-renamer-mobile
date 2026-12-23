@@ -1,0 +1,91 @@
+# Build the SwiftUI app for macOS (same multiplatform target as the iPad
+# build in ios-ipa.yml). Unsigned: first launch needs right-click -> Open.
+# PRs only compile-check; the draft Release is updated on main/dispatch.
+name: Build macOS (SwiftUI)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/macos-swiftui.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/macos-swiftui.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep -o 'MARKETING_VERSION = [^;]*' ios/OpenListRenamer.xcodeproj/project.pbxproj | head -1 | sed 's/MARKETING_VERSION = //')
+          # 3.5 -> 3.5.0 so it lands in the same draft Release as Flutter's
+          case "$VERSION" in *.*.*) ;; *) VERSION="$VERSION.0" ;; esac
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Select Xcode
+        run: |
+          ls /Applications | grep -i xcode
+          # Default Xcode first: its simulator runtimes match the image.
+          sudo xcode-select -s /Applications/Xcode.app 2>/dev/null \
+            || sudo xcode-select -s /Applications/Xcode_16.2.app
+          xcodebuild -version
+
+      - name: Build macOS app (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/OpenListRenamer.xcodeproj \
+            -scheme OpenListRenamer \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" \
+            | tee build.log | xcpretty
+
+      - name: Show raw build errors
+        if: failure()
+        run: |
+          grep -B2 -A6 -i "error" build.log | head -120 || true
+
+      - name: Upload raw build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-macos-log
+          path: build.log
+          if-no-files-found: error
+
+      - name: Package zip
+        run: |
+          APP=$(find build/Build/Products/Release -maxdepth 1 -name '*.app' | head -1)
+          echo "App bundle: $APP"
+          test -n "$APP" || { echo "No .app found"; exit 1; }
+          test -f "$APP/Contents/Info.plist" || { echo "Info.plist missing"; exit 1; }
+          test -x "$APP/Contents/MacOS/OpenListRenamer" || { echo "Executable missing"; ls -la "$APP/Contents/MacOS"; exit 1; }
+          ditto -c -k --keepParent "$APP" OpenListRenamer-macos.zip
+          ls -la OpenListRenamer-macos.zip
+
+      - name: Upload zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenListRenamer-macos
+          path: OpenListRenamer-macos.zip
+          if-no-files-found: error
+
+      - name: Publish draft release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: OpenList 影视重命名 v${{ steps.version.outputs.version }}
+          draft: true
+          files: OpenListRenamer-macos.zip

@@ -1,7 +1,36 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'engine.dart';
+
+/// True on desktop platforms (Windows/Linux/macOS), where the layout gets
+/// a max content width and posters skip the disk cache (sqflite, which
+/// cached_network_image sits on, has no Windows/Linux implementation).
+bool get isDesktop =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux ||
+        defaultTargetPlatform == TargetPlatform.macOS);
+
+/// Centers [child] and caps its width on wide (desktop) windows so rows
+/// don't stretch across the whole screen; a no-op on phone widths.
+class ContentWidth extends StatelessWidget {
+  final Widget child;
+  final double maxWidth;
+  const ContentWidth({super.key, required this.child, this.maxWidth = 1080});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    );
+  }
+}
 
 /// New name with only the changed part in the accent color, the rest dimmed.
 /// Port of diffAnnotated() in MainActivity.kt.
@@ -52,19 +81,39 @@ class PosterThumb extends StatelessWidget {
         color: scheme.surfaceContainerHighest,
         child: url.isEmpty
             ? Icon(Icons.movie, color: scheme.onSurfaceVariant)
-            : CachedNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => const Center(
-                  child: SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+            : isDesktop
+                // No sqflite on Windows/Linux, so no disk cache there;
+                // Image.network still gets Flutter's in-memory cache.
+                ? Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, progress) =>
+                        progress == null
+                            ? child
+                            : const Center(
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              ),
+                    errorBuilder: (context, error, stack) =>
+                        Icon(Icons.movie, color: scheme.onSurfaceVariant),
+                  )
+                : CachedNetworkImage(
+                    imageUrl: url,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => const Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                    errorWidget: (context, url, error) =>
+                        Icon(Icons.movie, color: scheme.onSurfaceVariant),
                   ),
-                ),
-                errorWidget: (context, url, error) =>
-                    Icon(Icons.movie, color: scheme.onSurfaceVariant),
-              ),
       ),
     );
   }

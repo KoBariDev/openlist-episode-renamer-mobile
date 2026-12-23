@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=OpenList 影视重命名
+Comment=批量规范化 OpenList 剧集/电影文件名
+Exec=openlist-renamer
+Icon=openlist-renamer
+Terminal=false
+Type=Application
+Categories=Utility;

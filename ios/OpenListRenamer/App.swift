@@ -404,7 +404,7 @@ final class AppState: ObservableObject {
         guard let urlError = error as? URLError else { return error.localizedDescription }
         switch urlError.code {
         case .appTransportSecurityRequiresSecureConnection:
-            return "iOS 拦截了 http 连接：请更新到最新版，或把地址改成 https://"
+            return "系统拦截了 http 连接：请更新到最新版，或把地址改成 https://"
         case .cannotConnectToHost, .cannotFindHost:
             return "连不上服务器：检查地址对不对、服务器有没有在跑"
         case .timedOut:
@@ -413,7 +413,7 @@ final class AppState: ObservableObject {
              .serverCertificateHasBadDate, .serverCertificateNotYetValid:
             return "https 证书有问题：试试把地址改成 http://"
         case .notConnectedToInternet:
-            return "iPad 没有联网"
+            return "设备没有联网"
         default:
             return urlError.localizedDescription
         }
@@ -428,15 +428,25 @@ struct OpenListRenamerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                Color.pageGradient(dark: store.darkTheme).ignoresSafeArea()
-                if store.loggedIn {
-                    MainView().environmentObject(store)
-                } else {
-                    LoginView().environmentObject(store)
-                }
-            }
-            .preferredColorScheme(store.darkTheme ? .dark : .light)
+            rootView
         }
+        #if os(macOS)
+        .defaultSize(width: 1180, height: 800)
+        #endif
+    }
+
+    private var rootView: some View {
+        ZStack {
+            Color.pageGradient(dark: store.darkTheme).ignoresSafeArea()
+            if store.loggedIn {
+                MainView().environmentObject(store)
+            } else {
+                LoginView().environmentObject(store)
+            }
+        }
+        .preferredColorScheme(store.darkTheme ? .dark : .light)
+        #if os(macOS)
+        .frame(minWidth: 760, minHeight: 560)
+        #endif
     }
 }

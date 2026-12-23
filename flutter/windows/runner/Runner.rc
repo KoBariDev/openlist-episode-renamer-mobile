@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "dev.kobari" "\0"
-            VALUE "FileDescription", "openlist_renamer" "\0"
+            VALUE "FileDescription", "OpenListRenamer" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "openlist_renamer" "\0"
+            VALUE "InternalName", "OpenListRenamer" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 dev.kobari. All rights reserved." "\0"
-            VALUE "OriginalFilename", "openlist_renamer.exe" "\0"
-            VALUE "ProductName", "openlist_renamer" "\0"
+            VALUE "OriginalFilename", "OpenListRenamer.exe" "\0"
+            VALUE "ProductName", "OpenListRenamer" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
