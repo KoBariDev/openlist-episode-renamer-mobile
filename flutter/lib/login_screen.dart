@@ -91,7 +91,10 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-          child: Column(
+          // Cap the form width on desktop windows (no-op on phones).
+          child: ContentWidth(
+            maxWidth: 440,
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ClipRRect(
@@ -203,6 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
             ],
+            ),
           ),
         ),
       ),

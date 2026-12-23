@@ -4,7 +4,7 @@ project(openlist_renamer LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "openlist_renamer")
+set(BINARY_NAME "OpenListRenamer")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

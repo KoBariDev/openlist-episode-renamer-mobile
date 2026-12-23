@@ -1,0 +1,131 @@
+# Build Flutter desktop packages: Windows (zip) and Linux (tar.gz).
+# macOS is covered by the SwiftUI app instead (macos-swiftui.yml).
+# PRs only compile-check; the draft Release is updated on main/dispatch.
+name: Build Flutter Desktop (Windows/Linux)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'flutter/**'
+      - '.github/workflows/flutter-desktop.yml'
+  pull_request:
+    paths:
+      - 'flutter/**'
+      - '.github/workflows/flutter-desktop.yml'
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(grep '^version:' flutter/pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Build Windows (release)
+        working-directory: flutter
+        run: |
+          flutter --version
+          flutter pub get
+          flutter build windows --release
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          $bundle = "flutter/build/windows/x64/runner/Release"
+          if (-not (Test-Path "$bundle/OpenListRenamer.exe")) {
+            Write-Error "OpenListRenamer.exe missing in $bundle"
+            Get-ChildItem -Recurse $bundle | Select-Object FullName
+            exit 1
+          }
+          Compress-Archive -Path "$bundle/*" -DestinationPath OpenListRenamer-windows-x64.zip
+          Get-Item OpenListRenamer-windows-x64.zip
+
+      - name: Upload zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenListRenamer-windows-x64
+          path: OpenListRenamer-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Publish draft release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: OpenList 影视重命名 v${{ steps.version.outputs.version }}
+          draft: true
+          files: OpenListRenamer-windows-x64.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep '^version:' flutter/pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Build Linux (release)
+        working-directory: flutter
+        run: |
+          flutter --version
+          flutter pub get
+          flutter build linux --release
+
+      - name: Package tar.gz
+        run: |
+          BUNDLE=flutter/build/linux/x64/release/bundle
+          test -x "$BUNDLE/openlist-renamer" || { echo "executable missing"; ls -la "$BUNDLE"; exit 1; }
+          cp flutter/linux/openlist-renamer.desktop flutter/linux/openlist-renamer.png "$BUNDLE/"
+          tar -czf OpenListRenamer-linux-x64.tar.gz -C "$(dirname "$BUNDLE")" "$(basename "$BUNDLE")"
+          ls -la OpenListRenamer-linux-x64.tar.gz
+
+      - name: Upload tar.gz
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenListRenamer-linux-x64
+          path: OpenListRenamer-linux-x64.tar.gz
+          if-no-files-found: error
+
+      - name: Publish draft release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: OpenList 影视重命名 v${{ steps.version.outputs.version }}
+          draft: true
+          files: OpenListRenamer-linux-x64.tar.gz

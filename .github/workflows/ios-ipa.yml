@@ -7,6 +7,10 @@ on:
     paths:
       - 'ios/**'
       - '.github/workflows/ios-ipa.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ipa.yml'
   workflow_dispatch:
 
 jobs:

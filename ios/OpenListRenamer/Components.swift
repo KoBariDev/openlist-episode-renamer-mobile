@@ -1,4 +1,95 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+typealias PlatformImage = NSImage
+#else
+import UIKit
+typealias PlatformImage = UIImage
+#endif
+
+extension Image {
+    init(platformImage: PlatformImage) {
+        #if os(macOS)
+        self.init(nsImage: platformImage)
+        #else
+        self.init(uiImage: platformImage)
+        #endif
+    }
+}
+
+extension Color {
+    // Semantic system colors, mapped per platform (UIColor's numbered
+    // grays don't exist in AppKit).
+    static var appSystemBackground: Color {
+        #if os(macOS)
+        Color(nsColor: .controlBackgroundColor)
+        #else
+        Color(uiColor: .systemBackground)
+        #endif
+    }
+    static var appGray4: Color {
+        #if os(macOS)
+        Color(nsColor: .separatorColor)
+        #else
+        Color(uiColor: .systemGray4)
+        #endif
+    }
+    static var appGray5: Color {
+        #if os(macOS)
+        Color(nsColor: .windowBackgroundColor)
+        #else
+        Color(uiColor: .systemGray5)
+        #endif
+    }
+    static var appGray6: Color {
+        #if os(macOS)
+        Color(nsColor: .windowBackgroundColor).opacity(0.55)
+        #else
+        Color(uiColor: .systemGray6)
+        #endif
+    }
+}
+
+extension View {
+    /// iOS keyboard hints; no-ops on macOS where there's a real keyboard.
+    @ViewBuilder
+    func compactKeyboard(numeric: Bool, search: Bool) -> some View {
+        #if os(iOS)
+        self.keyboardType(numeric ? .numberPad : .default)
+            .submitLabel(search ? .search : .return)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func inlineNavTitle() -> some View {
+        #if os(iOS)
+        self.inlineNavTitle()
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func noAutocapitalization() -> some View {
+        #if os(iOS)
+        self.textInputAutocapitalization(.never)
+        #else
+        self
+        #endif
+    }
+
+    /// Sheets size to content on macOS; give them a usable minimum.
+    @ViewBuilder
+    func macSheetFrame(minWidth: CGFloat = 560, minHeight: CGFloat = 520) -> some View {
+        #if os(macOS)
+        self.frame(minWidth: minWidth, minHeight: minHeight)
+        #else
+        self
+        #endif
+    }
+}
 
 // MARK: - Colors (same white-blue scheme as the Android build)
 
@@ -30,24 +121,24 @@ extension Color {
 // MARK: - Poster image with in-memory cache
 
 final class PosterCache {
-    static let shared = NSCache<NSString, UIImage>()
+    static let shared = NSCache<NSString, PlatformImage>()
 }
 
 struct PosterImage: View {
     let urlString: String
     var contentMode: ContentMode = .fill
 
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
 
     var body: some View {
         Group {
             if let image = image {
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
             } else {
                 ZStack {
-                    Color(.systemGray5)
+                    Color.appGray5
                     Image(systemName: "film")
                         .foregroundColor(.secondary)
                 }
@@ -61,7 +152,7 @@ struct PosterImage: View {
             }
             do {
                 let (data, _) = try await URLSession.shared.data(from: URL(string: urlString)!)
-                if let ui = UIImage(data: data) {
+                if let ui = PlatformImage(data: data) {
                     PosterCache.shared.setObject(ui, forKey: urlString as NSString)
                     image = ui
                 }
@@ -86,16 +177,15 @@ struct CompactField: View {
     var body: some View {
         TextField(placeholder, text: text)
             .focused($focused)
-            .keyboardType(numeric ? .numberPad : .default)
-            .submitLabel(onSubmit == nil ? .return : .search)
+            .compactKeyboard(numeric: numeric, search: onSubmit != nil)
             .onSubmit { onSubmit?() }
             .frame(height: height)
             .padding(.horizontal, 12)
-            .background(Color(.systemBackground))
+            .background(Color.appSystemBackground)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(focused ? Color.appPrimary : Color(.systemGray4), lineWidth: focused ? 1.5 : 1)
+                    .stroke(focused ? Color.appPrimary : Color.appGray4, lineWidth: focused ? 1.5 : 1)
             )
     }
 }
@@ -174,7 +264,7 @@ struct StatBox: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(Color(.systemGray6).opacity(0.6))
+        .background(Color.appGray6.opacity(0.6))
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
@@ -193,7 +283,7 @@ struct TypeChip: View {
                 .font(.subheadline)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? Color.appPrimary : Color(.systemGray5))
+                .background(selected ? Color.appPrimary : Color.appGray5)
                 .foregroundColor(selected ? .white : .primary)
                 .clipShape(Capsule())
         }

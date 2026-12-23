@@ -7,6 +7,10 @@ on:
     paths:
       - 'flutter/**'
       - '.github/workflows/flutter-ipa.yml'
+  pull_request:
+    paths:
+      - 'flutter/**'
+      - '.github/workflows/flutter-ipa.yml'
   workflow_dispatch:
 
 jobs:
@@ -70,9 +74,10 @@ jobs:
           if-no-files-found: error
 
       - name: Publish draft release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: OpenList 影视重命名 v${{ steps.version.outputs.version }} (Flutter)
+          name: OpenList 影视重命名 v${{ steps.version.outputs.version }}
           draft: true
           files: OpenListRenamer-flutter.ipa

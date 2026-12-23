@@ -445,6 +445,7 @@ class _MainScreenState extends State<MainScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 760),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -468,6 +469,7 @@ class _MainScreenState extends State<MainScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 760),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -552,10 +554,11 @@ class _MainScreenState extends State<MainScreen> {
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        bottomNavigationBar: Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Column(
+        bottomNavigationBar: ContentWidth(
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Status / rename pill.
@@ -717,6 +720,8 @@ class _MainScreenState extends State<MainScreen> {
                         onPressed: () => showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
+                          constraints:
+                              const BoxConstraints(maxWidth: 760),
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.vertical(
                                 top: Radius.circular(28)),
@@ -736,6 +741,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
         // SafeArea (top only): without it the title row ("根目录") is drawn
@@ -746,11 +752,16 @@ class _MainScreenState extends State<MainScreen> {
           bottom: false,
           child: Stack(
             children: [
-              ListView.builder(
-                controller: _scrollCtrl,
-                itemCount: _itemCount(),
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                itemBuilder: (context, index) => _buildItem(index),
+              ContentWidth(
+                child: Scrollbar(
+                  controller: _scrollCtrl,
+                  child: ListView.builder(
+                    controller: _scrollCtrl,
+                    itemCount: _itemCount(),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    itemBuilder: (context, index) => _buildItem(index),
+                  ),
+                ),
               ),
               if (state.loading)
                 const Align(

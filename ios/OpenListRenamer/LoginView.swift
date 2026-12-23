@@ -3,6 +3,7 @@ import SwiftUI
 // MARK: - Login screen (port of Android LoginScreen)
 
 struct LoginView: View {
+    @Environment(\.openURL) private var openURLAction
     @EnvironmentObject var store: AppState
     private let defaults = UserDefaults.standard
 
@@ -26,7 +27,7 @@ struct LoginView: View {
                         .scaledToFill()
                         .frame(width: 108, height: 108)
                         .clipShape(RoundedRectangle(cornerRadius: 28))
-                        .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color(.systemGray4), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.appGray4, lineWidth: 1))
                         .padding(.top, 24)
 
                     VStack(spacing: 6) {
@@ -41,7 +42,7 @@ struct LoginView: View {
                     }
 
                     VStack(spacing: 12) {
-                        loginField(icon: "cloud", placeholder: "服务器地址", prompt: "例如 192.168.1.10:5244", text: $url, keyboard: .URL)
+                        loginField(icon: "cloud", placeholder: "服务器地址", prompt: "例如 192.168.1.10:5244", text: $url, isURL: true)
                         Text("连电脑上的 OpenList 请填局域网 IP，如 192.168.1.10:5244；127.0.0.1 指 iPad 自己")
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -110,7 +111,7 @@ struct LoginView: View {
 
     // Text field with a leading icon (same icons as the Android login screen).
     private func loginField(icon: String, placeholder: String, prompt: String? = nil,
-                           text: Binding<String>, keyboard: UIKeyboardType = .default,
+                           text: Binding<String>, isURL: Bool = false,
                            isSecure: Bool = false) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
@@ -123,15 +124,15 @@ struct LoginView: View {
                     TextField(placeholder, text: text, prompt: prompt.map { Text($0) })
                 }
             }
-            .textInputAutocapitalization(.never)
+            .noAutocapitalization()
             .autocorrectionDisabled()
-            .keyboardType(keyboard)
+            .compactKeyboard(numeric: false, search: false)
         }
         .padding(.horizontal, 12)
         .frame(height: 48)
-        .background(Color(.systemGray6))
+        .background(Color.appGray6)
         .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(.systemGray4), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.appGray4, lineWidth: 1))
     }
 
     private func attempt() {
@@ -150,7 +151,7 @@ struct LoginView: View {
 
     private func openURL(_ string: String) {
         if let url = URL(string: string) {
-            UIApplication.shared.open(url)
+            openURLAction(url)
         }
     }
 }

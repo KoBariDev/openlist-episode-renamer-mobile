@@ -3,6 +3,7 @@ import SwiftUI
 // MARK: - About page (text version, no GitHub stats card)
 
 struct AboutView: View {
+    @Environment(\.openURL) private var openURLAction
     @Environment(\.dismiss) private var dismiss
 
     /// Version follows the release automatically — never hardcoded.
@@ -55,13 +56,13 @@ struct AboutView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         linkRow(label: "GitHub", urlText: "github.com/KoBariDev", url: "https://github.com/KoBariDev")
                         linkRow(label: "博客", urlText: "hub.131714.xyz", url: "https://hub.131714.xyz")
-                        linkRow(label: "项目仓库", urlText: "github.com/KoBariDev/openlist-episode-renamer", url: "https://github.com/KoBariDev/openlist-episode-renamer")
+                        linkRow(label: "项目仓库", urlText: "github.com/kobaridev/openlist-episode-renamer-mobile", url: "https://github.com/kobaridev/openlist-episode-renamer-mobile")
                     }
                 }
                 .padding(20)
             }
             .navigationTitle("关于")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { dismiss() }
@@ -73,7 +74,7 @@ struct AboutView: View {
     private func linkRow(label: String, urlText: String, url: String) -> some View {
         Button(action: {
             if let link = URL(string: url) {
-                UIApplication.shared.open(link)
+                openURLAction(link)
             }
         }) {
             HStack(spacing: 4) {

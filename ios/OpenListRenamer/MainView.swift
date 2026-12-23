@@ -4,15 +4,12 @@ import SwiftUI
 
 struct MainView: View {
     @EnvironmentObject var store: AppState
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var showAbout = false
     @State private var showConfirm = false
     @State private var singleRenameRow: RowState?
     @State private var renameDirTarget: FsItem?
     @State private var dirRenameText = ""
-
-    private var isWide: Bool { sizeClass == .regular }
 
     private var confirmChanges: [RowState] {
         if let single = singleRenameRow { return [single] }
@@ -24,7 +21,7 @@ struct MainView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let contentWidth = geo.size.width
+            let contentWidth = min(geo.size.width, 1080)
             ZStack(alignment: .bottom) {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -46,6 +43,7 @@ struct MainView: View {
                     .padding(.bottom, 185)
                 }
                 bottomBars
+                    .frame(maxWidth: 1080)
                     .padding(.horizontal, 14)
                     .padding(.bottom, 10)
                 if store.loading {
@@ -58,8 +56,8 @@ struct MainView: View {
                         .font(.subheadline)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
-                        .background(Color(.label).opacity(0.85))
-                        .foregroundColor(Color(.systemBackground))
+                        .background(Color.primary.opacity(0.85))
+                        .foregroundColor(Color.appSystemBackground)
                         .clipShape(Capsule())
                         .padding(.bottom, 140)
                 }
@@ -74,15 +72,17 @@ struct MainView: View {
                 store.editingRow = nil
                 showConfirm = true
             }
+            .macSheetFrame()
         }
-        .sheet(isPresented: $store.batchOpen) { BatchSheet() }
+        .sheet(isPresented: $store.batchOpen) { BatchSheet().macSheetFrame() }
         .sheet(isPresented: $showConfirm) {
             ConfirmRenameView(changes: confirmChanges) {
                 showConfirm = false
                 singleRenameRow = nil
             }
+            .macSheetFrame(minWidth: 520, minHeight: 440)
         }
-        .sheet(isPresented: $showAbout) { AboutView() }
+        .sheet(isPresented: $showAbout) { AboutView().macSheetFrame(minWidth: 520, minHeight: 480) }
         .alert("重命名目录", isPresented: Binding(
             get: { renameDirTarget != nil },
             set: { if !$0 { renameDirTarget = nil } }
@@ -116,7 +116,7 @@ struct MainView: View {
                         .font(.subheadline)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Color(.systemGray5))
+                        .background(Color.appGray5)
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -130,7 +130,7 @@ struct MainView: View {
                             .lineLimit(1)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Color(.systemGray5))
+                            .background(Color.appGray5)
                             .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -153,7 +153,7 @@ struct MainView: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(store.toolsOpen ? Color(.systemBackground) : Color.appPrimary)
+            .background(store.toolsOpen ? Color.appSystemBackground : Color.appPrimary)
             .foregroundColor(store.toolsOpen ? Color.appPrimary : .white)
             .clipShape(Capsule())
             .shadow(radius: 4)
@@ -192,7 +192,7 @@ struct MainView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(Color(.systemBackground))
+            .background(Color.appSystemBackground)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
             .contentShape(Rectangle())
@@ -289,7 +289,7 @@ struct MainView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(Color(.systemBackground).opacity(0.96))
+            .background(Color.appSystemBackground.opacity(0.96))
             .clipShape(RoundedRectangle(cornerRadius: 28))
             .shadow(radius: 8)
 
@@ -315,7 +315,7 @@ struct MainView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Color(.systemBackground).opacity(0.96))
+            .background(Color.appSystemBackground.opacity(0.96))
             .clipShape(Capsule())
             .shadow(radius: 10)
         }
@@ -423,11 +423,11 @@ struct FileRowView: View {
                 .padding(.vertical, 8)
             }
             .padding(.trailing, 12)
-            .background(checked ? Color.appContainer.opacity(0.45) : Color(.systemBackground))
+            .background(checked ? Color.appContainer.opacity(0.45) : Color.appSystemBackground)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .overlay(
                 RoundedRectangle(cornerRadius: 22)
-                    .stroke(checked ? Color.appPrimary : Color(.systemGray5), lineWidth: 1)
+                    .stroke(checked ? Color.appPrimary : Color.appGray5, lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
             .contentShape(Rectangle())
@@ -454,7 +454,7 @@ struct PosterResultsView: View {
                         PosterImage(urlString: res.poster)
                             .frame(width: 56, height: 84)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .background(Color(.systemGray5))
+                            .background(Color.appGray5)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(res.name)
@@ -480,7 +480,7 @@ struct PosterResultsView: View {
                         }
                     }
                     .padding(8)
-                    .background(selected ? Color.appContainer : Color(.systemGray6))
+                    .background(selected ? Color.appContainer : Color.appGray6)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
@@ -577,7 +577,7 @@ struct ToolsPanel: View {
                         .font(.subheadline)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                        .background(on ? Color.appPrimary : Color(.systemGray5))
+                        .background(on ? Color.appPrimary : Color.appGray5)
                         .foregroundColor(on ? .white : .primary)
                         .clipShape(Capsule())
                         .buttonStyle(.plain)
@@ -621,7 +621,7 @@ struct ToolsPanel: View {
             }
         }
         .padding(14)
-        .background(Color(.systemBackground))
+        .background(Color.appSystemBackground)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
         .onChange(of: store.tmdbKeyword) { _ in scheduleSearch() }
@@ -817,17 +817,17 @@ struct EditSheet: View {
                     if store.mediaType == "movie" {
                         TextField("年份", text: $row.year)
                             .textFieldStyle(.roundedBorder)
-                            .keyboardType(.numberPad)
+                            .compactKeyboard(numeric: true, search: false)
                             .onChange(of: row.year) { _ in store.syncEpisodes() }
                     } else {
                         HStack(spacing: 8) {
                             TextField("季", text: $row.season)
                                 .textFieldStyle(.roundedBorder)
-                                .keyboardType(.numberPad)
+                                .compactKeyboard(numeric: true, search: false)
                                 .onChange(of: row.season) { _ in store.syncEpisodes() }
                             TextField("集", text: $row.episode)
                                 .textFieldStyle(.roundedBorder)
-                                .keyboardType(.numberPad)
+                                .compactKeyboard(numeric: true, search: false)
                                 .onChange(of: row.episode) { _ in store.syncEpisodes() }
                         }
                         TextField("集名（可选）", text: $row.epTitle)
@@ -883,7 +883,7 @@ struct EditSheet: View {
                 .padding(20)
             }
             .navigationTitle("编辑文件")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { dismiss() }
@@ -1004,15 +1004,15 @@ struct BatchSheet: View {
                     if store.mediaType == "movie" {
                         TextField("统一年份", text: $bYear)
                             .textFieldStyle(.roundedBorder)
-                            .keyboardType(.numberPad)
+                            .compactKeyboard(numeric: true, search: false)
                     } else {
                         HStack(spacing: 8) {
                             TextField("统一季号", text: $bSeason)
                                 .textFieldStyle(.roundedBorder)
-                                .keyboardType(.numberPad)
+                                .compactKeyboard(numeric: true, search: false)
                             TextField("起始集号", text: $bStart)
                                 .textFieldStyle(.roundedBorder)
-                                .keyboardType(.numberPad)
+                                .compactKeyboard(numeric: true, search: false)
                         }
                     }
                     TextField("统一媒体参数，逗号分隔", text: $bTags)
@@ -1051,7 +1051,7 @@ struct BatchSheet: View {
                 .padding(20)
             }
             .navigationTitle("批量编辑")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { dismiss() }
@@ -1140,7 +1140,7 @@ struct ConfirmRenameView: View {
             }
             .padding(20)
             .navigationTitle(done ? "重命名完成" : running ? "正在重命名" : "确认重命名 \(changes.count) 个文件？")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavTitle()
             .interactiveDismissDisabled(running)
         }
     }
